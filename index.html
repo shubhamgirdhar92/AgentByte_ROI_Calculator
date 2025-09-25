@@ -458,7 +458,7 @@
                 <div class="breakdown">
                     <h3>Cost Savings Breakdown</h3>
                     <div class="breakdown-item">
-                        <span>Support Automation (85%):</span>
+                        <span>Support Automation:</span>
                         <span id="supportSavings">$0</span>
                     </div>
                     <div class="breakdown-item">
@@ -478,11 +478,12 @@
                 <div class="assumptions">
                     <h4>Calculation Assumptions by Plan</h4>
                     <ul>
-                        <li><strong>Free Tier:</strong> 10% conversion improvement, 60% support automation, 5% cart recovery</li>
-                        <li><strong>Pro ($20/month):</strong> 20% conversion improvement, 85% support automation, 10% cart recovery</li>
-                        <li><strong>Enterprise:</strong> 25% conversion improvement, 90% support automation, 15% cart recovery</li>
-                        <li>Calculations based on industry benchmarks and competitor performance data</li>
-                        <li>ROI estimates are conservative and may vary based on implementation</li>
+                        <li><strong>Free Tier:</strong> 5% conversion improvement, 40% support automation, 3% cart recovery</li>
+                        <li><strong>Pro ($20/month):</strong> 10% conversion improvement, 60% support automation, 5% cart recovery</li>
+                        <li><strong>Enterprise:</strong> 15% conversion improvement, 75% support automation, 8% cart recovery</li>
+                        <li>Conservative estimates based on realistic e-commerce performance improvements</li>
+                        <li>ROI calculations assume gradual implementation and learning curve</li>
+                        <li>Results may vary based on industry, implementation quality, and business model</li>
                         <li>Enterprise pricing assumes $200/month for calculation purposes (actual pricing is custom)</li>
                     </ul>
                 </div>
@@ -532,30 +533,30 @@
             const currentRevenue = currentOrders * avgOrderValue;
             const cartAbandonments = monthlyVisitors * (cartAbandonmentRate / 100);
             
-            // Revenue improvements with AI chatbot (adjusted by plan)
+            // Revenue improvements with AI chatbot (adjusted by plan) - more conservative
             let conversionImprovement, cartRecoveryRate, upsellImprovement, offHoursMultiplier, automationRate;
             
             if (selectedPlan === 'free') {
                 // Limited features on free tier
+                conversionImprovement = 0.05; // 5% improvement
+                cartRecoveryRate = 0.03; // 3% cart recovery
+                upsellImprovement = 0.03; // 3% AOV increase
+                offHoursMultiplier = 0.01; // 1% additional sales
+                automationRate = 0.40; // 40% automation
+            } else if (selectedPlan === 'pro') {
+                // Pro tier - realistic improvements
                 conversionImprovement = 0.10; // 10% improvement
                 cartRecoveryRate = 0.05; // 5% cart recovery
-                upsellImprovement = 0.05; // 5% AOV increase
-                offHoursMultiplier = 0.02; // 2% additional sales
+                upsellImprovement = 0.08; // 8% AOV increase
+                offHoursMultiplier = 0.03; // 3% additional sales
                 automationRate = 0.60; // 60% automation
-            } else if (selectedPlan === 'pro') {
-                // Full features on pro tier
-                conversionImprovement = 0.20; // 20% improvement
-                cartRecoveryRate = 0.10; // 10% cart recovery
-                upsellImprovement = 0.12; // 12% AOV increase
-                offHoursMultiplier = 0.06; // 6% additional sales
-                automationRate = 0.85; // 85% automation
             } else {
-                // Enterprise tier - maximum performance
-                conversionImprovement = 0.25; // 25% improvement
-                cartRecoveryRate = 0.15; // 15% cart recovery
-                upsellImprovement = 0.18; // 18% AOV increase
-                offHoursMultiplier = 0.08; // 8% additional sales
-                automationRate = 0.90; // 90% automation
+                // Enterprise tier - best performance
+                conversionImprovement = 0.15; // 15% improvement
+                cartRecoveryRate = 0.08; // 8% cart recovery
+                upsellImprovement = 0.12; // 12% AOV increase
+                offHoursMultiplier = 0.05; // 5% additional sales
+                automationRate = 0.75; // 75% automation
             }
             const newConversionRate = conversionRate * (1 + conversionImprovement);
             const additionalOrders = monthlyVisitors * ((newConversionRate - conversionRate) / 100);
@@ -563,12 +564,12 @@
             
             // Cart recovery
             const recoveredCarts = cartAbandonments * cartRecoveryRate;
-            const cartRecoveryRev = recoveredCarts * avgOrderValue * 0.8; // 80% of full AOV
+            const cartRecoveryRev = recoveredCarts * avgOrderValue * 0.6; // 60% of full AOV (more realistic)
             
-            // Upselling
-            const upsellingRev = currentOrders * avgOrderValue * upsellImprovement;
+            // Upselling - only apply to a portion of orders
+            const upsellingRev = currentOrders * avgOrderValue * upsellImprovement * 0.3; // Only 30% of customers upsold
             
-            // 24/7 sales impact
+            // 24/7 sales impact - more conservative
             const offHoursSales = currentRevenue * offHoursMultiplier;
             
             const totalAdditionalRevenue = conversionRevenue + cartRecoveryRev + upsellingRev + offHoursSales;
@@ -577,8 +578,8 @@
             const supportHoursSaved = (supportTickets * automationRate * avgHandleTime) / 60;
             const supportSavingsAmount = supportHoursSaved * supportCostPerHour;
             
-            // Efficiency improvements (varies by plan)
-            const efficiencyGain = selectedPlan === 'free' ? 0.10 : selectedPlan === 'pro' ? 0.15 : 0.20;
+            // Efficiency improvements (more conservative)
+            const efficiencyGain = selectedPlan === 'free' ? 0.05 : selectedPlan === 'pro' ? 0.10 : 0.15;
             const remainingTickets = supportTickets * (1 - automationRate);
             const efficiencySavingsAmount = (remainingTickets * avgHandleTime * efficiencyGain / 60) * supportCostPerHour;
             
@@ -586,9 +587,12 @@
             const platformCost = plan.price;
             const netSavings = totalCostSavings - platformCost;
             
-            // ROI calculation
+            // ROI calculation - more realistic approach
             const totalBenefit = totalAdditionalRevenue + netSavings;
-            const roi = platformCost > 0 ? (totalBenefit / platformCost) * 100 : 0;
+            const roi = platformCost > 0 ? ((totalBenefit - platformCost) / platformCost) * 100 : 0;
+            
+            // Cap ROI at reasonable maximum to avoid unrealistic numbers
+            const cappedROI = Math.min(roi, 2000); // Cap at 2000% (20x return)
             
             // Payback period (in days)
             const dailyBenefit = totalBenefit / 30;
@@ -597,7 +601,7 @@
             // Update display
             document.getElementById('additionalRevenue').textContent = formatCurrency(totalAdditionalRevenue);
             document.getElementById('costSavings').textContent = formatCurrency(totalCostSavings);
-            document.getElementById('roiPercentage').textContent = Math.round(roi) + '%';
+            document.getElementById('roiPercentage').textContent = Math.round(cappedROI) + '%';
             document.getElementById('paybackPeriod').textContent = paybackDays + ' days';
             
             // Breakdown
