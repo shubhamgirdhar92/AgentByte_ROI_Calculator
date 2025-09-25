@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentByte.ai ROI Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .calculator-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+        
+        .inputs-section {
+            padding: 40px;
+            background: #f8f9fa;
+            border-right: 1px solid #e9ecef;
+        }
+        
+        .results-section {
+            padding: 40px;
+            background: white;
+        }
+        
+        .section-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 5px;
+            cursor: help;
+        }
+        
+        .tooltip-icon {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            background: #6c757d;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            font-size: 12px;
+            line-height: 16px;
+        }
+        
+        .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+        
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .results-grid {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .result-card.revenue {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        }
+        
+        .result-card.savings {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+        
+        .result-card.roi {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+        
+        .result-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .result-label {
+            font-size: 1em;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+        
+        .breakdown {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+        
+        .breakdown h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .breakdown-item:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            color: #2c3e50;
+        }
+        
+        .plan-selector {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .plan-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .plan-option {
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .plan-option.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .plan-price {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .plan-name {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .payback-period {
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .payback-value {
+            font-size: 2em;
+            font-weight: 700;
+        }
+        
+        .assumptions {
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #495057;
+        }
+        
+        .assumptions h4 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .assumptions ul {
+            margin-left: 20px;
+        }
+        
+        .assumptions li {
+            margin-bottom: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .calculator-body {
+                grid-template-columns: 1fr;
+            }
+            
+            .inputs-section {
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+            
+            .plan-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .header p {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AgentByte.ai ROI Calculator</h1>
+            <p>Calculate your return on investment for AI-powered e-commerce chatbots</p>
+        </div>
+        
+        <div class="calculator-body">
+            <div class="inputs-section">
+                <h2 class="section-title">Your E-commerce Metrics</h2>
+                
+                <div class="plan-selector">
+                    <label>Select AgentByte.ai Plan:</label>
+                    <div class="plan-options">
+                        <div class="plan-option" data-plan="free">
+                            <div class="plan-price">FREE</div>
+                            <div class="plan-name">Free Tier</div>
+                        </div>
+                        <div class="plan-option selected" data-plan="pro">
+                            <div class="plan-price">$20</div>
+                            <div class="plan-name">Pro</div>
+                        </div>
+                        <div class="plan-option" data-plan="enterprise">
+                            <div class="plan-price">Custom</div>
+                            <div class="plan-name">Enterprise</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="monthlyVisitors">Monthly Website Visitors 
+                        <span class="tooltip">
+                            <span class="tooltip-icon">?</span>
+                            <span class="tooltip-text">Total unique visitors to your e-commerce site per month</span>
+                        </span>
+                    </label>
+                    <input type="number" id="monthlyVisitors" value="10000" min="0">
+                </div>
+                
+                <div class="input-group">
+                    <label for="conversionRate">Current Conversion Rate (%)
+                        <span class="tooltip">
+                            <span class="tooltip-icon">?</span>
+                            <span class="tooltip-text">Percentage of visitors who make a purchase</span>
+                        </span>
+                    </label>
+                    <input type="number" id="conversionRate" value="2.5" min="0" max="100" step="0.1">
+                </div>
+                
+                <div class="input-group">
+                    <label for="avgOrderValue">Average Order Value ($)
+                        <span class="tooltip">
+                            <span class="tooltip-icon">?</span>
+                            <span class="tooltip-text">Average amount spent per order</span>
+                        </span>
+                    </label>
+                    <input type="number" id="avgOrderValue" value="85" min="0">
+                </div>
+                
+                <div class="input-group">
+                    <label for="supportTickets">Monthly Support Tickets
+                        <span class="tooltip">
+                            <span class="tooltip-icon">?</span>
+                            <span class="tooltip-text">Number of customer support requests per month</span>
+                        </span>
+                    </label>
+                    <input type="number" id="supportTickets" value="500" min="0">
+                </div>
+                
+                <div class="input-group">
+                    <label for="avgHandleTime">Average Handle Time (minutes)
+                        <span class="tooltip">
+                            <span class="tooltip-icon">?</span>
+                            <span class="tooltip-text">Average time spent resolving each support ticket</span>
+                        </span>
+                    </label>
+                    <input type="number" id="avgHandleTime" value="15" min="0">
+                </div>
+                
+                <div class="input-group">
+                    <label for="supportCostPerHour">Support Cost per Hour ($)
+                        <span class="tooltip">
+                            <span class="tooltip-icon">?</span>
+                            <span class="tooltip-text">Fully loaded cost of customer support (salary + benefits + overhead)</span>
+                        </span>
+                    </label>
+                    <input type="number" id="supportCostPerHour" value="25" min="0">
+                </div>
+                
+                <div class="input-group">
+                    <label for="cartAbandonmentRate">Cart Abandonment Rate (%)
+                        <span class="tooltip">
+                            <span class="tooltip-icon">?</span>
+                            <span class="tooltip-text">Percentage of shoppers who add items to cart but don't complete purchase</span>
+                        </span>
+                    </label>
+                    <input type="number" id="cartAbandonmentRate" value="70" min="0" max="100">
+                </div>
+            </div>
+            
+            <div class="results-section">
+                <h2 class="section-title">Your ROI Results</h2>
+                
+                <div class="results-grid">
+                    <div class="result-card revenue">
+                        <div class="result-value" id="additionalRevenue">$0</div>
+                        <div class="result-label">Additional Monthly Revenue</div>
+                    </div>
+                    
+                    <div class="result-card savings">
+                        <div class="result-value" id="costSavings">$0</div>
+                        <div class="result-label">Monthly Cost Savings</div>
+                    </div>
+                    
+                    <div class="result-card roi">
+                        <div class="result-value" id="roiPercentage">0%</div>
+                        <div class="result-label">Monthly ROI</div>
+                    </div>
+                </div>
+                
+                <div class="payback-period">
+                    <div class="result-label">Payback Period</div>
+                    <div class="payback-value" id="paybackPeriod">0 days</div>
+                </div>
+                
+                <div class="breakdown">
+                    <h3>Revenue Breakdown</h3>
+                    <div class="breakdown-item">
+                        <span>Conversion Rate Improvement:</span>
+                        <span id="conversionImprovement">+0%</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Cart Recovery Revenue:</span>
+                        <span id="cartRecoveryRevenue">$0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Upselling Revenue:</span>
+                        <span id="upsellingRevenue">$0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>24/7 Sales Impact:</span>
+                        <span id="salesImpact">$0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span><strong>Total Additional Revenue:</strong></span>
+                        <span id="totalRevenue">$0</span>
+                    </div>
+                </div>
+                
+                <div class="breakdown">
+                    <h3>Cost Savings Breakdown</h3>
+                    <div class="breakdown-item">
+                        <span>Support Automation (85%):</span>
+                        <span id="supportSavings">$0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Reduced Response Time:</span>
+                        <span id="efficiencySavings">$0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>AgentByte.ai Cost:</span>
+                        <span id="platformCost">-$0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span><strong>Net Monthly Savings:</strong></span>
+                        <span id="netSavings">$0</span>
+                    </div>
+                </div>
+                
+                <div class="assumptions">
+                    <h4>Calculation Assumptions by Plan</h4>
+                    <ul>
+                        <li><strong>Free Tier:</strong> 10% conversion improvement, 60% support automation, 5% cart recovery</li>
+                        <li><strong>Pro ($20/month):</strong> 20% conversion improvement, 85% support automation, 10% cart recovery</li>
+                        <li><strong>Enterprise:</strong> 25% conversion improvement, 90% support automation, 15% cart recovery</li>
+                        <li>Calculations based on industry benchmarks and competitor performance data</li>
+                        <li>ROI estimates are conservative and may vary based on implementation</li>
+                        <li>Enterprise pricing assumes $200/month for calculation purposes (actual pricing is custom)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Plan data
+        const plans = {
+            free: { price: 0, conversations: 500, features: 'basic' },
+            pro: { price: 20, conversations: 5000, features: 'advanced' },
+            enterprise: { price: 200, conversations: 'unlimited', features: 'premium' }
+        };
+        
+        let selectedPlan = 'pro';
+        
+        // Plan selection functionality
+        document.querySelectorAll('.plan-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.plan-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedPlan = this.dataset.plan;
+                calculateROI();
+            });
+        });
+        
+        // Input change listeners
+        const inputs = ['monthlyVisitors', 'conversionRate', 'avgOrderValue', 'supportTickets', 'avgHandleTime', 'supportCostPerHour', 'cartAbandonmentRate'];
+        
+        inputs.forEach(inputId => {
+            document.getElementById(inputId).addEventListener('input', calculateROI);
+        });
+        
+        function calculateROI() {
+            const plan = plans[selectedPlan];
+            const monthlyVisitors = parseFloat(document.getElementById('monthlyVisitors').value) || 0;
+            const conversionRate = parseFloat(document.getElementById('conversionRate').value) || 0;
+            const avgOrderValue = parseFloat(document.getElementById('avgOrderValue').value) || 0;
+            const supportTickets = parseFloat(document.getElementById('supportTickets').value) || 0;
+            const avgHandleTime = parseFloat(document.getElementById('avgHandleTime').value) || 0;
+            const supportCostPerHour = parseFloat(document.getElementById('supportCostPerHour').value) || 0;
+            const cartAbandonmentRate = parseFloat(document.getElementById('cartAbandonmentRate').value) || 0;
+            
+            // Current metrics
+            const currentOrders = monthlyVisitors * (conversionRate / 100);
+            const currentRevenue = currentOrders * avgOrderValue;
+            const cartAbandonments = monthlyVisitors * (cartAbandonmentRate / 100);
+            
+            // Revenue improvements with AI chatbot (adjusted by plan)
+            let conversionImprovement, cartRecoveryRate, upsellImprovement, offHoursMultiplier, automationRate;
+            
+            if (selectedPlan === 'free') {
+                // Limited features on free tier
+                conversionImprovement = 0.10; // 10% improvement
+                cartRecoveryRate = 0.05; // 5% cart recovery
+                upsellImprovement = 0.05; // 5% AOV increase
+                offHoursMultiplier = 0.02; // 2% additional sales
+                automationRate = 0.60; // 60% automation
+            } else if (selectedPlan === 'pro') {
+                // Full features on pro tier
+                conversionImprovement = 0.20; // 20% improvement
+                cartRecoveryRate = 0.10; // 10% cart recovery
+                upsellImprovement = 0.12; // 12% AOV increase
+                offHoursMultiplier = 0.06; // 6% additional sales
+                automationRate = 0.85; // 85% automation
+            } else {
+                // Enterprise tier - maximum performance
+                conversionImprovement = 0.25; // 25% improvement
+                cartRecoveryRate = 0.15; // 15% cart recovery
+                upsellImprovement = 0.18; // 18% AOV increase
+                offHoursMultiplier = 0.08; // 8% additional sales
+                automationRate = 0.90; // 90% automation
+            }
+            const newConversionRate = conversionRate * (1 + conversionImprovement);
+            const additionalOrders = monthlyVisitors * ((newConversionRate - conversionRate) / 100);
+            const conversionRevenue = additionalOrders * avgOrderValue;
+            
+            // Cart recovery
+            const recoveredCarts = cartAbandonments * cartRecoveryRate;
+            const cartRecoveryRev = recoveredCarts * avgOrderValue * 0.8; // 80% of full AOV
+            
+            // Upselling
+            const upsellingRev = currentOrders * avgOrderValue * upsellImprovement;
+            
+            // 24/7 sales impact
+            const offHoursSales = currentRevenue * offHoursMultiplier;
+            
+            const totalAdditionalRevenue = conversionRevenue + cartRecoveryRev + upsellingRev + offHoursSales;
+            
+            // Cost savings
+            const supportHoursSaved = (supportTickets * automationRate * avgHandleTime) / 60;
+            const supportSavingsAmount = supportHoursSaved * supportCostPerHour;
+            
+            // Efficiency improvements (varies by plan)
+            const efficiencyGain = selectedPlan === 'free' ? 0.10 : selectedPlan === 'pro' ? 0.15 : 0.20;
+            const remainingTickets = supportTickets * (1 - automationRate);
+            const efficiencySavingsAmount = (remainingTickets * avgHandleTime * efficiencyGain / 60) * supportCostPerHour;
+            
+            const totalCostSavings = supportSavingsAmount + efficiencySavingsAmount;
+            const platformCost = plan.price;
+            const netSavings = totalCostSavings - platformCost;
+            
+            // ROI calculation
+            const totalBenefit = totalAdditionalRevenue + netSavings;
+            const roi = platformCost > 0 ? (totalBenefit / platformCost) * 100 : 0;
+            
+            // Payback period (in days)
+            const dailyBenefit = totalBenefit / 30;
+            const paybackDays = dailyBenefit > 0 ? Math.ceil(platformCost / dailyBenefit) : 0;
+            
+            // Update display
+            document.getElementById('additionalRevenue').textContent = formatCurrency(totalAdditionalRevenue);
+            document.getElementById('costSavings').textContent = formatCurrency(totalCostSavings);
+            document.getElementById('roiPercentage').textContent = Math.round(roi) + '%';
+            document.getElementById('paybackPeriod').textContent = paybackDays + ' days';
+            
+            // Breakdown
+            document.getElementById('conversionImprovement').textContent = '+' + Math.round(conversionImprovement * 100) + '%';
+            document.getElementById('cartRecoveryRevenue').textContent = formatCurrency(cartRecoveryRev);
+            document.getElementById('upsellingRevenue').textContent = formatCurrency(upsellingRev);
+            document.getElementById('salesImpact').textContent = formatCurrency(offHoursSales);
+            document.getElementById('totalRevenue').textContent = formatCurrency(totalAdditionalRevenue);
+            
+            document.getElementById('supportSavings').textContent = formatCurrency(supportSavingsAmount);
+            document.getElementById('efficiencySavings').textContent = formatCurrency(efficiencySavingsAmount);
+            document.getElementById('platformCost').textContent = selectedPlan === 'free' ? '$0' : '-' + formatCurrency(platformCost);
+            document.getElementById('netSavings').textContent = formatCurrency(netSavings);
+        }
+        
+        function formatCurrency(amount) {
+            return '$' + Math.round(amount).toLocaleString();
+        }
+        
+        // Initial calculation
+        calculateROI();
+    </script>
+</body>
+</html>
